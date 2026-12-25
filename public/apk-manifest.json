@@ -1,0 +1,17 @@
+{
+  "appName": "NOVA PIXEL STUDIO",
+  "packageId": "com.novapixelstudio.app",
+  "latestVersion": "1.0.0",
+  "minAndroidVersion": "Android 8.0 (API 26)+",
+  "status": "not_built",
+  "buildType": null,
+  "buildDate": null,
+  "fileSizeBytes": null,
+  "sha256": null,
+  "downloadUrl": null,
+  "buildRunUrl": null,
+  "releaseNotes": [
+    "Initial release of NOVA PIXEL STUDIO with local Canvas resizing, presets, editing tools, compression, format conversion, and batch ZIP export."
+  ],
+  "previousVersions": []
+}
