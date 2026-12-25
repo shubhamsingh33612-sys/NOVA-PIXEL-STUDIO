@@ -128,13 +128,13 @@ export function DimensionEditor({
   return (
     <div className="space-y-5">
       {/* Unit & DPI row */}
-      <div className="grid grid-cols-2 gap-3">
-        <label className="space-y-1.5">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+        <label className="space-y-1">
           <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Unit</span>
           <select
             value={resize.unit}
             onChange={(e) => handleUnitChange(e.target.value as DimensionUnit)}
-            className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white cursor-pointer"
+            className="w-full min-h-[42px] px-2.5 sm:px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white cursor-pointer"
           >
             {UNITS.map((u) => (
               <option key={u.id} value={u.id}>
@@ -144,12 +144,12 @@ export function DimensionEditor({
           </select>
         </label>
 
-        <label className="space-y-1.5">
-          <span className="text-xs font-medium text-slate-600 dark:text-slate-300">DPI (print density)</span>
+        <label className="space-y-1">
+          <span className="text-xs font-medium text-slate-600 dark:text-slate-300">DPI</span>
           <select
             value={resize.dpi}
             onChange={(e) => onResizeChange({ ...resize, dpi: Number(e.target.value) })}
-            className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white cursor-pointer"
+            className="w-full min-h-[42px] px-2.5 sm:px-3 py-2 text-sm font-mono tabular-nums rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white cursor-pointer"
           >
             {DPI_OPTIONS.map((dpi) => (
               <option key={dpi} value={dpi}>
@@ -162,18 +162,19 @@ export function DimensionEditor({
 
       {/* Width / Lock / Height */}
       <div className="space-y-2.5">
-        <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
-          <label className="space-y-1.5">
-            <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2">
+          <label className="space-y-1 min-w-0">
+            <span className="text-xs font-medium text-slate-600 dark:text-slate-300 block truncate">
               Width ({resize.unit})
             </span>
             <input
               type="number"
+              inputMode="decimal"
               min={resize.unit === 'px' ? 1 : 0.1}
               step={resize.unit === 'px' ? 1 : 0.1}
               value={resize.width || ''}
               onChange={(e) => handleWidthChange(e.target.value)}
-              className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+              className="w-full min-h-[44px] px-2.5 sm:px-3 py-2 text-base sm:text-sm font-mono tabular-nums rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
             />
           </label>
 
@@ -182,7 +183,7 @@ export function DimensionEditor({
             onClick={() => onResizeChange({ ...resize, lockAspectRatio: !resize.lockAspectRatio })}
             title={resize.lockAspectRatio ? 'Unlock aspect ratio' : 'Lock aspect ratio'}
             aria-label={resize.lockAspectRatio ? 'Unlock aspect ratio' : 'Lock aspect ratio'}
-            className={`mb-0.5 p-2.5 rounded-lg border transition-colors cursor-pointer ${
+            className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border transition-colors cursor-pointer ${
               resize.lockAspectRatio
                 ? 'border-[#2563EB] bg-blue-50 dark:bg-blue-950/40 text-[#2563EB] dark:text-[#60A5FA]'
                 : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white'
@@ -191,17 +192,18 @@ export function DimensionEditor({
             {resize.lockAspectRatio ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
           </button>
 
-          <label className="space-y-1.5">
-            <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+          <label className="space-y-1 min-w-0">
+            <span className="text-xs font-medium text-slate-600 dark:text-slate-300 block truncate">
               Height ({resize.unit})
             </span>
             <input
               type="number"
+              inputMode="decimal"
               min={resize.unit === 'px' ? 1 : 0.1}
               step={resize.unit === 'px' ? 1 : 0.1}
               value={resize.height || ''}
               onChange={(e) => handleHeightChange(e.target.value)}
-              className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+              className="w-full min-h-[44px] px-2.5 sm:px-3 py-2 text-base sm:text-sm font-mono tabular-nums rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
             />
           </label>
         </div>

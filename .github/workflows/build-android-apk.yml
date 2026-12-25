@@ -155,6 +155,7 @@ jobs:
             npx cap add android
           fi
           npx cap sync android
+          node scripts/configure-android-native.mjs
 
           # Verify the SDK platform/build-tools requested by Capacitor exist
           if [ -f "android/variables.gradle" ]; then

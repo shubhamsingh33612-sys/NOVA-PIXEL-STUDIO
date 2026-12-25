@@ -153,14 +153,14 @@ export function PreviewPanel({ item, resize, edit, format, isProcessing }: Previ
       </div>
 
       {/* Viewport */}
-      <div className="p-4 bg-slate-100/70 dark:bg-[#0F172A]/80">
+      <div className="p-3 sm:p-4 bg-slate-100/70 dark:bg-[#0F172A]/80">
         {viewMode === 'side-by-side' ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                Original · {item.width} × {item.height} px
+          <div className="grid grid-cols-2 gap-2 sm:gap-3">
+            <div className="space-y-1">
+              <div className="text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+                Original · {item.width}×{item.height}
               </div>
-              <div className="h-[280px] sm:h-[340px] rounded-lg checkerboard border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden p-2">
+              <div className="h-[190px] sm:h-[300px] lg:h-[340px] rounded-lg checkerboard border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden p-1.5 sm:p-2">
                 <img
                   src={item.previewUrl}
                   alt={`Original ${item.name}`}
@@ -168,11 +168,11 @@ export function PreviewPanel({ item, resize, edit, format, isProcessing }: Previ
                 />
               </div>
             </div>
-            <div className="space-y-1.5">
-              <div className="text-[11px] font-medium text-[#2563EB] dark:text-[#60A5FA]">
-                Resized · {finalWidth} × {finalHeight} px
+            <div className="space-y-1">
+              <div className="text-[10px] sm:text-[11px] font-medium text-[#2563EB] dark:text-[#60A5FA] truncate">
+                Resized · {finalWidth}×{finalHeight}
               </div>
-              <div className="h-[280px] sm:h-[340px] rounded-lg checkerboard border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden p-2">
+              <div className="h-[190px] sm:h-[300px] lg:h-[340px] rounded-lg checkerboard border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden p-1.5 sm:p-2">
                 <img
                   src={displayAfterUrl}
                   alt={`Resized preview of ${item.name}`}
@@ -182,7 +182,7 @@ export function PreviewPanel({ item, resize, edit, format, isProcessing }: Previ
             </div>
           </div>
         ) : viewMode === 'result' ? (
-          <div className="h-[320px] sm:h-[400px] rounded-lg checkerboard border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden p-3">
+          <div className="h-[240px] sm:h-[340px] lg:h-[400px] rounded-lg checkerboard border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden p-2 sm:p-3">
             <img
               src={displayAfterUrl}
               alt={`Processed result for ${item.name}`}
@@ -190,8 +190,8 @@ export function PreviewPanel({ item, resize, edit, format, isProcessing }: Previ
             />
           </div>
         ) : (
-          <div className="space-y-2.5">
-            <div className="relative h-[320px] sm:h-[400px] rounded-lg checkerboard border border-slate-200 dark:border-slate-700 overflow-hidden select-none">
+          <div className="space-y-2">
+            <div className="relative h-[240px] sm:h-[340px] lg:h-[400px] rounded-lg checkerboard border border-slate-200 dark:border-slate-700 overflow-hidden select-none">
               {/* After layer */}
               <img
                 src={displayAfterUrl}

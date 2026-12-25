@@ -134,7 +134,7 @@ export function ImageGallery({
                 )}
               </div>
 
-              <div className="flex items-center gap-1 shrink-0">
+              <div className="flex items-center gap-0.5 shrink-0">
                 <button
                   type="button"
                   title="Replace image"
@@ -143,9 +143,9 @@ export function ImageGallery({
                     e.stopPropagation();
                     triggerReplace(item.id);
                   }}
-                  className="p-2 rounded-md text-slate-500 hover:text-[#2563EB] hover:bg-white dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-slate-500 hover:text-[#2563EB] hover:bg-white dark:hover:bg-slate-800 transition-colors cursor-pointer"
                 >
-                  <RefreshCw className="w-3.5 h-3.5" />
+                  <RefreshCw className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
@@ -155,9 +155,9 @@ export function ImageGallery({
                     e.stopPropagation();
                     onRemove(item.id);
                   }}
-                  className="p-2 rounded-md text-slate-500 hover:text-red-600 hover:bg-white dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-slate-500 hover:text-red-600 hover:bg-white dark:hover:bg-slate-800 transition-colors cursor-pointer"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-4 h-4" />
                 </button>
               </div>
             </div>

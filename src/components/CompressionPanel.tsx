@@ -141,6 +141,7 @@ export function CompressionPanel({
               <div className="flex items-center gap-2">
                 <input
                   type="number"
+                  inputMode="decimal"
                   min={1}
                   step={compression.targetUnit === 'MB' ? 0.1 : 5}
                   value={compression.targetSize || ''}
@@ -151,7 +152,7 @@ export function CompressionPanel({
                     })
                   }
                   aria-label="Target file size value"
-                  className="flex-1 px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                  className="flex-1 min-w-0 min-h-[44px] px-3 py-2 text-base sm:text-sm font-mono tabular-nums rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                 />
                 <select
                   value={compression.targetUnit}
@@ -162,7 +163,7 @@ export function CompressionPanel({
                     })
                   }
                   aria-label="Target file size unit"
-                  className="px-3 py-2 text-sm font-mono rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white cursor-pointer"
+                  className="min-h-[44px] px-3 py-2 text-sm font-mono rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white cursor-pointer"
                 >
                   <option value="KB">KB</option>
                   <option value="MB">MB</option>

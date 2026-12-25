@@ -125,28 +125,28 @@ export function ApkDownloadCenter({ onNotify }: ApkDownloadCenterProps) {
   };
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4 sm:space-y-6">
       {/* Sub-section segmented bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="space-y-0.5 sm:space-y-1">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             APK Download Center
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            Official Android package info, update checker, and release build details for NOVA PIXEL STUDIO.
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+            Android package info, update checker, and release build details.
           </p>
         </div>
 
         <div
           role="tablist"
           aria-label="APK center sections"
-          className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800 self-start sm:self-auto"
+          className="grid grid-cols-3 sm:flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 w-full sm:w-auto"
         >
           {(
             [
-              { id: 'download', label: 'APK Download' },
-              { id: 'app-info', label: 'App Information' },
-              { id: 'build-info', label: 'Build Information' },
+              { id: 'download', label: 'Download' },
+              { id: 'app-info', label: 'App Info' },
+              { id: 'build-info', label: 'Build Info' },
             ] as Array<{ id: ApkSubTab; label: string }>
           ).map((tab) => {
             const active = subTab === tab.id;
@@ -157,7 +157,7 @@ export function ApkDownloadCenter({ onNotify }: ApkDownloadCenterProps) {
                 type="button"
                 aria-selected={active}
                 onClick={() => setSubTab(tab.id)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? 'bg-white dark:bg-slate-900 text-[#2563EB] dark:text-[#60A5FA] shadow-xs'
                     : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -172,9 +172,9 @@ export function ApkDownloadCenter({ onNotify }: ApkDownloadCenterProps) {
 
       {/* TAB 1: APK DOWNLOAD */}
       {subTab === 'download' && (
-        <div className="space-y-5">
+        <div className="space-y-4 sm:space-y-5">
           {/* Primary Release Card */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-8 space-y-6">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-7 space-y-5">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="flex items-start gap-4">
                 {/* App Logo */}
@@ -195,10 +195,10 @@ export function ApkDownloadCenter({ onNotify }: ApkDownloadCenterProps) {
                 </div>
 
                 <div className="space-y-1.5 min-w-0">
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                  <h2 className="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                     {manifest.appName}
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-mono">
+                  <p className="text-[11px] sm:text-sm text-slate-500 dark:text-slate-400 font-mono break-all sm:break-normal">
                     {manifest.packageId} · v{manifest.latestVersion} ·{' '}
                     {getStatusLabel(manifest.status, isApkAvailable, manifest.buildType)}
                   </p>
@@ -214,9 +214,9 @@ export function ApkDownloadCenter({ onNotify }: ApkDownloadCenterProps) {
                   type="button"
                   onClick={() => void handleDownload(manifest.downloadUrl, manifest.latestVersion)}
                   disabled={downloadingVersion !== null || isLoadingManifest}
-                  className={`inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-bold tracking-wide rounded-xl transition-all whitespace-nowrap cursor-pointer ${
+                  className={`inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 text-sm font-bold tracking-wide rounded-xl transition-all whitespace-nowrap cursor-pointer ${
                     isApkAvailable
-                      ? 'bg-[#2563EB] hover:bg-blue-700 text-white active:scale-[0.99]'
+                      ? 'bg-[#2563EB] hover:bg-blue-700 text-white active:scale-[0.98]'
                       : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'
                   } disabled:opacity-60 disabled:cursor-not-allowed`}
                 >
@@ -242,7 +242,7 @@ export function ApkDownloadCenter({ onNotify }: ApkDownloadCenterProps) {
                   type="button"
                   onClick={() => void handleCheckUpdates()}
                   disabled={isCheckingUpdates}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-3.5 text-sm font-semibold text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-[#2563EB] rounded-xl transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 text-sm font-semibold text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-[#2563EB] rounded-xl transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60"
                 >
                   <RefreshCw className={`w-4 h-4 ${isCheckingUpdates ? 'animate-spin' : ''}`} />
                   <span>Check for Updates</span>
@@ -377,8 +377,8 @@ export function ApkDownloadCenter({ onNotify }: ApkDownloadCenterProps) {
           </div>
 
           {/* Release Notes & Version History */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 Release Notes · v{manifest.latestVersion}
               </h3>
@@ -403,7 +403,7 @@ export function ApkDownloadCenter({ onNotify }: ApkDownloadCenterProps) {
               )}
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 APK Version History
               </h3>
@@ -443,8 +443,8 @@ export function ApkDownloadCenter({ onNotify }: ApkDownloadCenterProps) {
 
       {/* TAB 2: APP INFORMATION */}
       {subTab === 'app-info' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
             <div className="flex items-center gap-2.5">
               <Smartphone className="w-5 h-5 text-[#2563EB] dark:text-[#60A5FA]" />
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">
@@ -463,7 +463,7 @@ export function ApkDownloadCenter({ onNotify }: ApkDownloadCenterProps) {
             </dl>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
             <div className="flex items-center gap-2.5">
               <ShieldCheck className="w-5 h-5 text-[#2563EB] dark:text-[#60A5FA]" />
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">
@@ -487,8 +487,8 @@ export function ApkDownloadCenter({ onNotify }: ApkDownloadCenterProps) {
 
       {/* TAB 3: BUILD INFORMATION */}
       {subTab === 'build-info' && (
-        <div className="space-y-5">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
+        <div className="space-y-4 sm:space-y-5">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
             <div className="flex items-center gap-2.5">
               <Terminal className="w-5 h-5 text-[#2563EB] dark:text-[#60A5FA]" />
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">
@@ -532,7 +532,7 @@ export function ApkDownloadCenter({ onNotify }: ApkDownloadCenterProps) {
             </dl>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
             <div className="flex items-center gap-2.5">
               <HardDrive className="w-5 h-5 text-[#2563EB] dark:text-[#60A5FA]" />
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
@@ -554,8 +554,8 @@ export function ApkDownloadCenter({ onNotify }: ApkDownloadCenterProps) {
               </li>
             </ol>
 
-            <div className="rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-3.5 text-xs text-slate-600 dark:text-slate-300 flex items-center justify-between gap-3">
-              <span className="font-mono">
+            <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-3.5 text-xs text-slate-600 dark:text-slate-300 flex items-center justify-between gap-3 overflow-x-auto">
+              <span className="font-mono min-w-0 break-all sm:break-normal">
                 npx cap add android &amp;&amp; npm run build &amp;&amp; npx cap sync android
               </span>
               <ExternalLink className="w-3.5 h-3.5 shrink-0 text-slate-400" aria-hidden="true" />

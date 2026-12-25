@@ -64,8 +64,8 @@ export function UploadArea({
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        className={`relative rounded-xl border-2 border-dashed transition-all cursor-pointer select-none ${
-          compact ? 'px-5 py-6' : 'px-6 py-12 sm:py-14'
+        className={`relative rounded-2xl border-2 border-dashed transition-all cursor-pointer select-none ${
+          compact ? 'px-4 py-4 sm:px-5 sm:py-5' : 'px-4 py-7 sm:px-6 sm:py-12'
         } ${
           isDragging
             ? 'border-[#2563EB] bg-blue-50/80 dark:bg-blue-950/30 scale-[1.005]'
@@ -86,29 +86,31 @@ export function UploadArea({
           }}
         />
 
-        <div className={`flex flex-col items-center text-center ${compact ? 'gap-2.5' : 'gap-4'}`}>
+        <div className={`flex flex-col items-center text-center ${compact ? 'gap-2' : 'gap-3 sm:gap-4'}`}>
           <div
             className={`rounded-xl flex items-center justify-center transition-colors ${
-              compact ? 'w-11 h-11' : 'w-14 h-14'
+              compact ? 'w-10 h-10' : 'w-12 h-12 sm:w-14 sm:h-14'
             } ${
               isDragging
                 ? 'bg-[#2563EB] text-white'
                 : 'bg-blue-50 dark:bg-blue-950/50 text-[#2563EB] dark:text-[#60A5FA]'
             }`}
           >
-            <UploadCloud className={compact ? 'w-5 h-5' : 'w-7 h-7'} />
+            <UploadCloud className={compact ? 'w-5 h-5' : 'w-6 h-6 sm:w-7 sm:h-7'} />
           </div>
 
-          <div className="space-y-1.5">
-            <p className={`font-semibold text-slate-900 dark:text-white ${compact ? 'text-sm' : 'text-lg'}`}>
+          <div className="space-y-1 max-w-full">
+            <p className={`font-semibold text-slate-900 dark:text-white ${compact ? 'text-sm' : 'text-base sm:text-lg'}`}>
               {isLoading
                 ? 'Reading photo dimensions…'
                 : isDragging
                   ? 'Drop your photos to add them'
-                  : 'Drag and drop photos here'}
+                  : compact
+                    ? 'Tap to add more photos'
+                    : 'Tap or drop photos to start'}
             </p>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-              JPG · JPEG · PNG · WEBP · BMP · GIF (static first frame) · AVIF (browser dependent)
+            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              JPG · JPEG · PNG · WEBP · BMP · GIF · AVIF
             </p>
           </div>
 
@@ -118,16 +120,18 @@ export function UploadArea({
               e.stopPropagation();
               openPicker();
             }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#2563EB] hover:bg-blue-700 rounded-lg transition-colors cursor-pointer"
+            className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 text-sm font-semibold text-white bg-[#2563EB] hover:bg-blue-700 active:scale-[0.98] rounded-xl transition-all cursor-pointer ${
+              compact ? 'w-full sm:w-auto' : 'w-full sm:w-auto min-w-[168px]'
+            }`}
           >
-            <FolderOpen className="w-4 h-4" />
+            <FolderOpen className="w-4 h-4 shrink-0" />
             <span>Browse Files</span>
           </button>
 
           {!compact && (
-            <p className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 pt-1">
+            <p className="inline-flex items-center justify-center gap-1.5 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 pt-0.5">
               <ShieldCheck className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA] shrink-0" />
-              <span>Processed locally in your browser. Photos are never uploaded to any server.</span>
+              <span>Processed locally — never uploaded to any server.</span>
             </p>
           )}
         </div>

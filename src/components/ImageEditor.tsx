@@ -134,78 +134,96 @@ export function ImageEditor({ item, edit, format, onEditChange }: ImageEditorPro
           </button>
         </div>
 
-        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+        <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
           <button
             type="button"
+            aria-label="Rotate Left 90 degrees"
             onClick={() => onEditChange({ ...edit, rotation: (edit.rotation - 90) % 360 })}
-            className="flex flex-col items-center gap-1 py-2.5 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#2563EB] text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+            className="flex flex-col items-center justify-center gap-1 min-h-[52px] py-2 px-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#2563EB] text-slate-700 dark:text-slate-200 active:scale-[0.97] transition-all cursor-pointer"
           >
-            <RotateCcw className="w-4 h-4" />
-            <span className="text-[11px] font-medium whitespace-nowrap">Rotate Left</span>
+            <RotateCcw className="w-4 h-4 shrink-0" />
+            <span className="text-[10px] sm:text-[11px] font-medium whitespace-nowrap">
+              <span className="sm:hidden">Left</span>
+              <span className="hidden sm:inline">Rotate Left</span>
+            </span>
           </button>
 
           <button
             type="button"
+            aria-label="Rotate Right 90 degrees"
             onClick={() => onEditChange({ ...edit, rotation: (edit.rotation + 90) % 360 })}
-            className="flex flex-col items-center gap-1 py-2.5 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#2563EB] text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+            className="flex flex-col items-center justify-center gap-1 min-h-[52px] py-2 px-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#2563EB] text-slate-700 dark:text-slate-200 active:scale-[0.97] transition-all cursor-pointer"
           >
-            <RotateCw className="w-4 h-4" />
-            <span className="text-[11px] font-medium whitespace-nowrap">Rotate Right</span>
+            <RotateCw className="w-4 h-4 shrink-0" />
+            <span className="text-[10px] sm:text-[11px] font-medium whitespace-nowrap">
+              <span className="sm:hidden">Right</span>
+              <span className="hidden sm:inline">Rotate Right</span>
+            </span>
           </button>
 
           <button
             type="button"
+            aria-label="Flip Horizontal"
             onClick={() => onEditChange({ ...edit, flipHorizontal: !edit.flipHorizontal })}
-            className={`flex flex-col items-center gap-1 py-2.5 px-2 rounded-lg border transition-colors cursor-pointer ${
+            className={`flex flex-col items-center justify-center gap-1 min-h-[52px] py-2 px-1 rounded-xl border active:scale-[0.97] transition-all cursor-pointer ${
               edit.flipHorizontal
                 ? 'border-[#2563EB] bg-blue-50 dark:bg-blue-950/40 text-[#2563EB] dark:text-[#60A5FA]'
                 : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#2563EB] text-slate-700 dark:text-slate-200'
             }`}
           >
-            <FlipHorizontal2 className="w-4 h-4" />
-            <span className="text-[11px] font-medium whitespace-nowrap">Flip H</span>
+            <FlipHorizontal2 className="w-4 h-4 shrink-0" />
+            <span className="text-[10px] sm:text-[11px] font-medium whitespace-nowrap">Flip H</span>
           </button>
 
           <button
             type="button"
+            aria-label="Flip Vertical"
             onClick={() => onEditChange({ ...edit, flipVertical: !edit.flipVertical })}
-            className={`flex flex-col items-center gap-1 py-2.5 px-2 rounded-lg border transition-colors cursor-pointer ${
+            className={`flex flex-col items-center justify-center gap-1 min-h-[52px] py-2 px-1 rounded-xl border active:scale-[0.97] transition-all cursor-pointer ${
               edit.flipVertical
                 ? 'border-[#2563EB] bg-blue-50 dark:bg-blue-950/40 text-[#2563EB] dark:text-[#60A5FA]'
                 : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#2563EB] text-slate-700 dark:text-slate-200'
             }`}
           >
-            <FlipVertical2 className="w-4 h-4" />
-            <span className="text-[11px] font-medium whitespace-nowrap">Flip V</span>
+            <FlipVertical2 className="w-4 h-4 shrink-0" />
+            <span className="text-[10px] sm:text-[11px] font-medium whitespace-nowrap">Flip V</span>
           </button>
 
           <button
             type="button"
+            aria-label="Zoom In"
             onClick={() =>
               onEditChange({ ...edit, zoom: Math.min(3, Number((edit.zoom + 0.15).toFixed(2))) })
             }
-            className="flex flex-col items-center gap-1 py-2.5 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#2563EB] text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+            className="flex flex-col items-center justify-center gap-1 min-h-[52px] py-2 px-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#2563EB] text-slate-700 dark:text-slate-200 active:scale-[0.97] transition-all cursor-pointer"
           >
-            <ZoomIn className="w-4 h-4" />
-            <span className="text-[11px] font-medium whitespace-nowrap">Zoom In</span>
+            <ZoomIn className="w-4 h-4 shrink-0" />
+            <span className="text-[10px] sm:text-[11px] font-medium whitespace-nowrap">
+              <span className="sm:hidden">Zoom +</span>
+              <span className="hidden sm:inline">Zoom In</span>
+            </span>
           </button>
 
           <button
             type="button"
+            aria-label="Zoom Out"
             onClick={() =>
               onEditChange({ ...edit, zoom: Math.max(1, Number((edit.zoom - 0.15).toFixed(2))) })
             }
-            className="flex flex-col items-center gap-1 py-2.5 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#2563EB] text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+            className="flex flex-col items-center justify-center gap-1 min-h-[52px] py-2 px-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#2563EB] text-slate-700 dark:text-slate-200 active:scale-[0.97] transition-all cursor-pointer"
           >
-            <ZoomOut className="w-4 h-4" />
-            <span className="text-[11px] font-medium whitespace-nowrap">Zoom Out</span>
+            <ZoomOut className="w-4 h-4 shrink-0" />
+            <span className="text-[10px] sm:text-[11px] font-medium whitespace-nowrap">
+              <span className="sm:hidden">Zoom −</span>
+              <span className="hidden sm:inline">Zoom Out</span>
+            </span>
           </button>
 
           <button
             type="button"
             onClick={toggleCropMode}
             disabled={!item}
-            className={`col-span-2 flex flex-col items-center gap-1 py-2.5 px-2 rounded-lg border transition-colors ${
+            className={`col-span-2 flex flex-col items-center justify-center gap-1 min-h-[52px] py-2 px-2 rounded-xl border active:scale-[0.97] transition-all ${
               !item
                 ? 'opacity-50 cursor-not-allowed border-slate-200 dark:border-slate-700'
                 : cropMode || edit.crop
@@ -213,8 +231,8 @@ export function ImageEditor({ item, edit, format, onEditChange }: ImageEditorPro
                   : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#2563EB] text-slate-700 dark:text-slate-200 cursor-pointer'
             }`}
           >
-            <Crop className="w-4 h-4" />
-            <span className="text-[11px] font-medium whitespace-nowrap">
+            <Crop className="w-4 h-4 shrink-0" />
+            <span className="text-[10px] sm:text-[11px] font-medium whitespace-nowrap">
               {cropMode ? 'Close Crop Box' : edit.crop ? 'Adjust Crop Box' : 'Crop Tool'}
             </span>
           </button>
@@ -293,14 +311,14 @@ export function ImageEditor({ item, edit, format, onEditChange }: ImageEditorPro
                   type="button"
                   aria-label={`Resize crop ${corner}`}
                   onPointerDown={(e) => startCropDrag(corner, e)}
-                  className={`absolute w-4 h-4 bg-white border-2 border-[#2563EB] rounded-full ${
+                  className={`absolute w-6 h-6 sm:w-4 sm:h-4 bg-white border-2 border-[#2563EB] rounded-full shadow ${
                     corner === 'nw'
-                      ? '-left-2 -top-2 cursor-nwse-resize'
+                      ? '-left-3 -top-3 sm:-left-2 sm:-top-2 cursor-nwse-resize'
                       : corner === 'ne'
-                        ? '-right-2 -top-2 cursor-nesw-resize'
+                        ? '-right-3 -top-3 sm:-right-2 sm:-top-2 cursor-nesw-resize'
                         : corner === 'sw'
-                          ? '-left-2 -bottom-2 cursor-nesw-resize'
-                          : '-right-2 -bottom-2 cursor-nwse-resize'
+                          ? '-left-3 -bottom-3 sm:-left-2 sm:-bottom-2 cursor-nesw-resize'
+                          : '-right-3 -bottom-3 sm:-right-2 sm:-bottom-2 cursor-nwse-resize'
                   }`}
                 />
               ))}

@@ -31,3 +31,7 @@ npm run android:sync
 npm run android:open
 ```
 In Android Studio: **Build → Build Bundle(s) / APK(s) → Build APK(s)** (or **Generate Signed Bundle / APK**). Upload the real `.apk` to your HTTPS host and update `public/apk-manifest.json`.
+
+## Native Android Gallery Saving (`Pictures/NOVA PIXEL STUDIO`)
+Both GitHub Actions and `npm run android:sync` automatically run `scripts/configure-android-native.mjs`, which copies `android-native/GallerySaverPlugin.java` into the Capacitor Android project, registers it in `MainActivity.java`, and adds only the legacy `WRITE_EXTERNAL_STORAGE` (`maxSdkVersion="28"`) permission. On Android 10+ (API 29+), resized JPG, JPEG, PNG, and WEBP images save directly through `MediaStore` with zero broad storage permissions so they appear immediately in Google Photos and Gallery apps.
+

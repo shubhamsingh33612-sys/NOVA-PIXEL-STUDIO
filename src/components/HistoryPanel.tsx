@@ -60,7 +60,7 @@ export function HistoryPanel({
       </div>
 
       {history.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center space-y-1.5">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-7 sm:p-10 text-center space-y-1.5">
           <p className="text-base font-semibold text-slate-900 dark:text-white">
             No processed photos yet
           </p>
@@ -69,57 +69,93 @@ export function HistoryPanel({
           </p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto">
-          <table className="w-full text-left text-sm min-w-[660px]">
-            <thead className="border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-800/40">
-              <tr>
-                <th className="py-3 px-4">Output File</th>
-                <th className="py-3 px-3">Preset</th>
-                <th className="py-3 px-3">Dimensions</th>
-                <th className="py-3 px-3">Size Change</th>
-                <th className="py-3 px-3">Format</th>
-                <th className="py-3 px-4 text-right">Time</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-              {history.map((entry) => (
-                <tr key={entry.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                  <td className="py-3 px-4">
-                    <div className="font-medium text-slate-900 dark:text-white truncate max-w-[210px]">
-                      {entry.outputName}
-                    </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[210px]">
-                      from {entry.originalName}
-                    </div>
-                  </td>
-                  <td className="py-3 px-3 text-xs text-slate-600 dark:text-slate-300">
-                    {entry.presetLabel || 'Custom'}
-                  </td>
-                  <td className="py-3 px-3 font-mono tabular-nums text-xs text-slate-600 dark:text-slate-300">
-                    {entry.originalWidth}×{entry.originalHeight} →{' '}
-                    <span className="text-slate-900 dark:text-white font-semibold">
-                      {entry.finalWidth}×{entry.finalHeight}
-                    </span>
-                  </td>
-                  <td className="py-3 px-3 font-mono tabular-nums text-xs text-slate-600 dark:text-slate-300">
-                    {formatBytes(entry.originalSize)} → {formatBytes(entry.finalSize)}
-                  </td>
-                  <td className="py-3 px-3 font-mono text-xs text-slate-700 dark:text-slate-200">
+        <>
+          <div className="md:hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl divide-y divide-slate-100 dark:divide-slate-800">
+            {history.map((entry) => (
+              <div key={entry.id} className="p-3.5 space-y-1">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                    {entry.outputName}
+                  </p>
+                  <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 shrink-0">
                     {getLabelForFormat(entry.format)}
-                  </td>
-                  <td className="py-3 px-4 text-right text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                  {entry.presetLabel || 'Custom'} · from {entry.originalName}
+                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-300">
+                  <span>
+                    {entry.finalWidth}×{entry.finalHeight} px · {formatBytes(entry.originalSize)} →{' '}
+                    <strong className="text-slate-900 dark:text-white">
+                      {formatBytes(entry.finalSize)}
+                    </strong>
+                  </span>
+                  <span className="text-slate-400">
                     {new Date(entry.processedAt).toLocaleString([], {
                       month: 'short',
                       day: 'numeric',
                       hour: '2-digit',
                       minute: '2-digit',
                     })}
-                  </td>
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden md:block bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto">
+            <table className="w-full text-left text-sm min-w-[660px]">
+              <thead className="border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-800/40">
+                <tr>
+                  <th className="py-3 px-4">Output File</th>
+                  <th className="py-3 px-3">Preset</th>
+                  <th className="py-3 px-3">Dimensions</th>
+                  <th className="py-3 px-3">Size Change</th>
+                  <th className="py-3 px-3">Format</th>
+                  <th className="py-3 px-4 text-right">Time</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {history.map((entry) => (
+                  <tr key={entry.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                    <td className="py-3 px-4">
+                      <div className="font-medium text-slate-900 dark:text-white truncate max-w-[210px]">
+                        {entry.outputName}
+                      </div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[210px]">
+                        from {entry.originalName}
+                      </div>
+                    </td>
+                    <td className="py-3 px-3 text-xs text-slate-600 dark:text-slate-300">
+                      {entry.presetLabel || 'Custom'}
+                    </td>
+                    <td className="py-3 px-3 font-mono tabular-nums text-xs text-slate-600 dark:text-slate-300">
+                      {entry.originalWidth}×{entry.originalHeight} →{' '}
+                      <span className="text-slate-900 dark:text-white font-semibold">
+                        {entry.finalWidth}×{entry.finalHeight}
+                      </span>
+                    </td>
+                    <td className="py-3 px-3 font-mono tabular-nums text-xs text-slate-600 dark:text-slate-300">
+                      {formatBytes(entry.originalSize)} → {formatBytes(entry.finalSize)}
+                    </td>
+                    <td className="py-3 px-3 font-mono text-xs text-slate-700 dark:text-slate-200">
+                      {getLabelForFormat(entry.format)}
+                    </td>
+                    <td className="py-3 px-4 text-right text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                      {new Date(entry.processedAt).toLocaleString([], {
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </section>
   );

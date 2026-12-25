@@ -17,12 +17,12 @@ const NAV_LINKS: Array<{ id: AppView; label: string }> = [
 
 export function Header({ activeView, onNavigate, onTriggerUpload }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-30 glass-surface border-b border-slate-200/80 dark:border-slate-800/80">
-      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 sm:gap-8">
+    <header className="sticky top-0 z-30 glass-surface border-b border-slate-200/80 dark:border-slate-800/80 pt-safe">
+      <div className="max-w-[1380px] mx-auto px-3 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-2.5 sm:gap-8">
         <button
           type="button"
           onClick={() => onNavigate('dashboard')}
-          className="inline-flex items-center gap-2.5 text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-2 sm:gap-2.5 text-sm sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap min-w-0 cursor-pointer"
         >
           <span
             aria-hidden="true"
@@ -41,7 +41,7 @@ export function Header({ activeView, onNavigate, onTriggerUpload }: HeaderProps)
               <rect x="9" y="9" width="6" height="6" />
             </svg>
           </span>
-          <span>NOVA PIXEL STUDIO</span>
+          <span className="truncate">NOVA PIXEL STUDIO</span>
         </button>
 
         <nav
@@ -76,7 +76,7 @@ export function Header({ activeView, onNavigate, onTriggerUpload }: HeaderProps)
         <button
           type="button"
           onClick={onTriggerUpload}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#2563EB] hover:bg-blue-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 min-h-[38px] sm:min-h-[40px] text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-blue-700 active:scale-[0.97] rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Upload className="w-4 h-4 shrink-0" />
           <span className="hidden sm:inline">Upload Photos</span>
