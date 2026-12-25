@@ -2,6 +2,7 @@ import { Lock, Unlock } from 'lucide-react';
 import { DPI_OPTIONS, convertUnit, toPixels } from '../config/presets';
 import type { DimensionUnit, EditSettings, OutputFormat, ResizeMode, ResizeSettings } from '../types';
 import { formatSupportsTransparency } from '../services/imageConverter';
+import { validateResizeDimensions } from '../services/imageProcessor';
 
 interface DimensionEditorProps {
   resize: ResizeSettings;
@@ -43,8 +44,9 @@ export function DimensionEditor({
         ? resize.width / resize.height
         : 1;
 
-  const pxWidth = toPixels(resize.width, resize.unit, resize.dpi);
-  const pxHeight = toPixels(resize.height, resize.unit, resize.dpi);
+  const dimensionError = validateResizeDimensions(resize);
+  const pxWidth = dimensionError ? null : toPixels(resize.width, resize.unit, resize.dpi);
+  const pxHeight = dimensionError ? null : toPixels(resize.height, resize.unit, resize.dpi);
   const canTransparent = formatSupportsTransparency(format);
 
   const handleWidthChange = (raw: string) => {
@@ -208,9 +210,21 @@ export function DimensionEditor({
           </label>
         </div>
 
+        {dimensionError && (
+          <p
+            role="alert"
+            className="text-xs font-medium text-red-600 dark:text-red-400"
+          >
+            {dimensionError}
+          </p>
+        )}
+
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
           <span className="font-mono tabular-nums">
-            Output: <strong className="text-slate-800 dark:text-slate-200">{pxWidth} × {pxHeight} px</strong>
+            Output:{' '}
+            <strong className="text-slate-800 dark:text-slate-200">
+              {pxWidth !== null && pxHeight !== null ? `${pxWidth} × ${pxHeight} px` : 'Invalid dimensions'}
+            </strong>
           </span>
           <div className="flex items-center gap-3">
             <button

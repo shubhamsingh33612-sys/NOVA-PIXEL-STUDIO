@@ -1,0 +1,344 @@
+name: Build Signed Android AAB (Google Play)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Semantic versionName for Google Play (e.g. 1.0.0 or 1.0.1). Increment for new releases."
+        required: true
+        type: string
+        default: "1.0.0"
+      version_code:
+        description: "Optional integer versionCode override (1..2100000000). Leave empty for auto major*10000+minor*100+patch."
+        required: false
+        type: string
+        default: ""
+      release_notes:
+        description: "Optional release notes saved in artifact metadata JSON only (does not publish a GitHub Release)."
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-aab-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-signed-android-aab:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: "false"
+          packages: ""
+
+      - name: Accept required Android SDK licenses
+        shell: bash
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ -z "$SDK_ROOT" ]; then
+            echo "ANDROID_HOME / ANDROID_SDK_ROOT is not set." >&2
+            exit 1
+          fi
+          SDK_MANAGER="$(command -v sdkmanager || echo "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager")"
+          if [ ! -x "$SDK_MANAGER" ]; then
+            echo "sdkmanager not found at $SDK_MANAGER" >&2
+            exit 1
+          fi
+
+          # Disable -e and pipefail only around yes | sdkmanager so SIGPIPE from yes
+          # cannot mask the real exit status of sdkmanager.
+          set +eo pipefail
+          yes | "$SDK_MANAGER" --sdk_root="$SDK_ROOT" --licenses
+          SDK_EXIT="${PIPESTATUS[1]}"
+          set -eo pipefail
+          if [ "$SDK_EXIT" -ne 0 ]; then
+            echo "sdkmanager --licenses failed with exit code $SDK_EXIT" >&2
+            exit "$SDK_EXIT"
+          fi
+
+      - name: Install required Android SDK packages for Capacitor
+        shell: bash
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDK_MANAGER="$(command -v sdkmanager || echo "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager")"
+          "$SDK_MANAGER" --sdk_root="$SDK_ROOT" --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+          echo "Installed Android SDK packages:"
+          "$SDK_MANAGER" --sdk_root="$SDK_ROOT" --list_installed
+
+      - name: Validate required Google Play signing secrets
+        shell: bash
+        env:
+          HAS_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+          HAS_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD != '' }}
+          HAS_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS != '' }}
+          HAS_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD != '' }}
+        run: |
+          MISSING=()
+          if [ "$HAS_KEYSTORE_BASE64" != "true" ]; then MISSING+=("ANDROID_KEYSTORE_BASE64"); fi
+          if [ "$HAS_KEYSTORE_PASSWORD" != "true" ]; then MISSING+=("ANDROID_KEYSTORE_PASSWORD"); fi
+          if [ "$HAS_KEY_ALIAS" != "true" ]; then MISSING+=("ANDROID_KEY_ALIAS"); fi
+          if [ "$HAS_KEY_PASSWORD" != "true" ]; then MISSING+=("ANDROID_KEY_PASSWORD"); fi
+
+          if [ "${#MISSING[@]}" -gt 0 ]; then
+            echo "Error: Missing required GitHub Actions signing secret(s): ${MISSING[*]}" >&2
+            echo "Add all four secrets under Settings -> Secrets and variables -> Actions." >&2
+            echo "See GOOGLE_PLAY_AAB_RELEASE.md for Google Play App Signing setup instructions." >&2
+            exit 1
+          fi
+          echo "All four required Android signing secrets are configured."
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Resolve and validate release version and versionCode
+        id: config
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+          INPUT_VERSION_CODE: ${{ github.event.inputs.version_code }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const rawVer = (process.env.INPUT_VERSION || "").trim().replace(/^v/, "");
+            if (!/^\d+\.\d+\.\d+([.-][0-9A-Za-z.-]+)?$/.test(rawVer)) {
+              console.error(`Error: Invalid semantic versionName "${rawVer}".`);
+              process.exit(1);
+            }
+            const [core] = rawVer.split(/[+-]/);
+            const [major, minor, patch] = core.split(".").map((n) => parseInt(n, 10));
+            const rawCode = (process.env.INPUT_VERSION_CODE || "").trim();
+            let code;
+            if (rawCode) {
+              if (!/^\d+$/.test(rawCode)) {
+                console.error(`Error: Invalid version_code "${rawCode}". Must be a positive integer.`);
+                process.exit(1);
+              }
+              code = Number(rawCode);
+              if (!Number.isSafeInteger(code) || code < 1 || code > 2100000000) {
+                console.error(`Error: version_code must be between 1 and 2100000000.`);
+                process.exit(1);
+              }
+            } else {
+              if (minor >= 100 || patch >= 100) {
+                console.error(`Error: minor/patch >= 100 requires an explicit version_code input.`);
+                process.exit(1);
+              }
+              code = Math.max(1, major * 10000 + minor * 100 + patch);
+              if (code > 2100000000) {
+                console.error(`Error: Calculated versionCode ${code} exceeds Android max (2100000000).`);
+                process.exit(1);
+              }
+            }
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${rawVer}\nversion_code=${code}\n`);
+            console.log(`Resolved versionName=${rawVer}, versionCode=${code}`);
+          '
+
+      - name: Build Play Store web bundle (APK downloader disabled)
+        env:
+          APP_VERSION: ${{ steps.config.outputs.version }}
+          VITE_PLAY_STORE_BUILD: "true"
+        run: |
+          npm run build
+          if [ -e "dist/apk-manifest.json" ]; then
+            echo "Error: dist/apk-manifest.json must be excluded from Play Store builds." >&2
+            exit 1
+          fi
+          if grep -rqE 'releases/download/|apk-manifest\.json|ApkDownloadCenter' dist/assets/; then
+            echo "Error: Play Store bundle unexpectedly contains external APK download code or manifest references." >&2
+            exit 1
+          fi
+          echo "Verified Play Store bundle excludes external APK download center and manifest."
+
+      - name: Sync Capacitor Android, GallerySaver, and release signing config
+        env:
+          APP_VERSION: ${{ steps.config.outputs.version }}
+          ANDROID_VERSION_CODE: ${{ steps.config.outputs.version_code }}
+        run: |
+          npx cap --version
+          npx cap config
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+          if [ -e "android/app/src/main/assets/public/apk-manifest.json" ]; then
+            echo "Error: android/app/src/main/assets/public/apk-manifest.json must not exist in Play Store builds." >&2
+            exit 1
+          fi
+          echo "Verified synced Android assets exclude apk-manifest.json."
+          node scripts/configure-android-native.mjs
+          node scripts/configure-android-signing.mjs
+
+          test -f "android/app/src/main/java/com/novapixelstudio/app/GallerySaverPlugin.java"
+          grep -q "registerPlugin(GallerySaverPlugin.class)" "android/app/src/main/java/com/novapixelstudio/app/MainActivity.java"
+          grep -q 'WRITE_EXTERNAL_STORAGE' "android/app/src/main/AndroidManifest.xml"
+          grep -q 'maxSdkVersion="28"' "android/app/src/main/AndroidManifest.xml"
+          grep -q "NOVA_PIXEL_STUDIO_SIGNING_CONFIGS" "android/app/build.gradle"
+          grep -q "NOVA_PIXEL_STUDIO_BUNDLE_GUARD" "android/app/build.gradle"
+
+          if [ -f "android/variables.gradle" ]; then
+            COMPILE_SDK=$(grep -E "compileSdkVersion\s*=" android/variables.gradle | grep -oE "[0-9]+" | head -n 1 || true)
+            if [ -n "$COMPILE_SDK" ] && [ "$COMPILE_SDK" != "35" ]; then
+              SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+              SDK_MANAGER="$(command -v sdkmanager || echo "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager")"
+              echo "Capacitor template targets API $COMPILE_SDK; installing matching platform and build-tools..."
+              "$SDK_MANAGER" --sdk_root="$SDK_ROOT" --install \
+                "platforms;android-${COMPILE_SDK}" \
+                "build-tools;${COMPILE_SDK}.0.0"
+            fi
+          fi
+
+      - name: Decode and validate upload keystore (temporary)
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          umask 077
+          KEYSTORE_FILE="${GITHUB_WORKSPACE}/android/app/upload-keystore.jks"
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE_FILE"
+          if [ ! -s "$KEYSTORE_FILE" ]; then
+            echo "Error: Decoded keystore file is empty. Check ANDROID_KEYSTORE_BASE64 encoding." >&2
+            exit 1
+          fi
+          # Validate keystore integrity and alias without exposing passwords on CLI or printing key material.
+          if ! keytool -list -keystore "$KEYSTORE_FILE" -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" >/dev/null 2>&1; then
+            echo "Error: Unable to open upload keystore or locate alias. Verify ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, and ANDROID_KEY_ALIAS." >&2
+            exit 1
+          fi
+          echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
+          echo "Upload keystore decoded and validated successfully."
+
+      - name: Build signed Release AAB (bundleRelease)
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          APP_VERSION: ${{ steps.config.outputs.version }}
+          ANDROID_VERSION_CODE: ${{ steps.config.outputs.version_code }}
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon
+
+          COMPILED_PLUGIN=$(find app/build/intermediates/javac -name "GallerySaverPlugin.class" 2>/dev/null | head -n 1 || true)
+          if [ -z "$COMPILED_PLUGIN" ]; then
+            echo "Error: GallerySaverPlugin.class was not found in javac build outputs!" >&2
+            exit 1
+          fi
+          echo "Verified compiled native plugin: $COMPILED_PLUGIN"
+
+      - name: Verify signed AAB output and generate SHA-256
+        id: meta
+        shell: bash
+        env:
+          APP_VERSION: ${{ steps.config.outputs.version }}
+          VERSION_CODE: ${{ steps.config.outputs.version_code }}
+          RELEASE_NOTES: ${{ github.event.inputs.release_notes }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          AAB_SRC=$(find android/app/build/outputs/bundle/release -name "*.aab" | head -n 1 || true)
+          if [ -z "$AAB_SRC" ] || [ ! -s "$AAB_SRC" ]; then
+            echo "Error: bundleRelease completed but no non-empty .aab file was found." >&2
+            exit 1
+          fi
+
+          AAB_NAME="nova-pixel-studio-${APP_VERSION}-vc${VERSION_CODE}-release.aab"
+          cp "$AAB_SRC" "$AAB_NAME"
+
+          # Verify expected App Bundle contents
+          CONTENTS=$(python3 -c 'import sys, zipfile; z=zipfile.ZipFile(sys.argv[1]); print("\n".join(z.namelist()))' "$AAB_NAME")
+          echo "$CONTENTS" | grep -qx "BundleConfig.pb" || { echo "Error: BundleConfig.pb missing from AAB." >&2; exit 1; }
+          echo "$CONTENTS" | grep -qx "base/manifest/AndroidManifest.xml" || { echo "Error: base/manifest/AndroidManifest.xml missing from AAB." >&2; exit 1; }
+          echo "$CONTENTS" | grep -Eq '^META-INF/.*\.(RSA|EC|DSA)$' || { echo "Error: AAB appears unsigned (no META-INF signature block found)." >&2; exit 1; }
+          echo "$CONTENTS" | grep -Eq '^META-INF/.*\.SF$' || { echo "Error: AAB appears unsigned (no META-INF .SF file found)." >&2; exit 1; }
+
+          # Verify JAR signature (exit code 0 and "jar verified." — avoids false failure on self-signed Play upload keys)
+          VERIFY_OUT=$(jarsigner -verify "$AAB_NAME" 2>&1 || true)
+          echo "$VERIFY_OUT"
+          if ! echo "$VERIFY_OUT" | grep -q "jar verified."; then
+            echo "Error: jarsigner verification failed for $AAB_NAME." >&2
+            exit 1
+          fi
+
+          # Confirm embedded public signing certificate is readable (does not expose private key)
+          keytool -printcert -jarfile "$AAB_NAME" >/dev/null
+
+          SIZE=$(wc -c < "$AAB_NAME" | tr -d ' ')
+          SHA=$(sha256sum "$AAB_NAME" | awk '{print $1}')
+          DATE=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          SHA_FILE="${AAB_NAME}.sha256"
+          printf '%s  %s\n' "$SHA" "$AAB_NAME" > "$SHA_FILE"
+
+          export AAB_NAME SIZE SHA DATE SHA_FILE
+          node -e '
+            const fs = require("fs");
+            const meta = {
+              appName: "NOVA PIXEL STUDIO",
+              packageId: "com.novapixelstudio.app",
+              versionName: process.env.APP_VERSION,
+              versionCode: Number(process.env.VERSION_CODE),
+              buildType: "release",
+              artifactFormat: "aab",
+              playAppSigning: true,
+              fileName: process.env.AAB_NAME,
+              fileSizeBytes: Number(process.env.SIZE),
+              sha256: process.env.SHA,
+              buildDate: process.env.DATE,
+              buildRunUrl: process.env.RUN_URL,
+              releaseNotes: (process.env.RELEASE_NOTES || "").trim() || `Google Play release AAB v${process.env.APP_VERSION} (versionCode ${process.env.VERSION_CODE}).`
+            };
+            fs.writeFileSync("aab-metadata.json", JSON.stringify(meta, null, 2) + "\n");
+          '
+
+          echo "aab_name=$AAB_NAME" >> "$GITHUB_OUTPUT"
+          echo "sha_file=$SHA_FILE" >> "$GITHUB_OUTPUT"
+          echo "size=$SIZE" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA" >> "$GITHUB_OUTPUT"
+          echo "Verified signed AAB: $AAB_NAME ($SIZE bytes, sha256=$SHA)"
+
+      - name: Clean up temporary keystore
+        if: always()
+        run: |
+          for f in android/app/upload-keystore.jks android/app/release.keystore; do
+            if [ -f "$f" ]; then
+              if command -v shred >/dev/null 2>&1; then
+                shred -u "$f" || rm -f "$f"
+              else
+                rm -f "$f"
+              fi
+            fi
+          done
+
+      - name: Upload signed AAB, SHA-256, and metadata artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-pixel-studio-aab-${{ steps.config.outputs.version }}-vc${{ steps.config.outputs.version_code }}
+          path: |
+            ${{ steps.meta.outputs.aab_name }}
+            ${{ steps.meta.outputs.sha_file }}
+            aab-metadata.json
+          retention-days: 30

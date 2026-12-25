@@ -1,6 +1,12 @@
 import { CheckCircle2, Download, FolderArchive, Loader2 } from 'lucide-react';
 import type { ImageQueueItem, OutputFormat } from '../types';
-import { formatBytes, getExtensionForFormat, getLabelForFormat } from '../services/imageConverter';
+import {
+  formatBytes,
+  getExtensionForFormat,
+  getLabelForFormat,
+  sanitizeFilename,
+  stripExtension,
+} from '../services/imageConverter';
 import type { ItemSaveState } from '../services/gallerySaveService';
 
 interface DownloadPanelProps {
@@ -40,8 +46,9 @@ export function DownloadPanel({
 
   const handleDownloadCurrent = () => {
     if (!selectedItem || !activeResult || isSavingCurrent) return;
-    const downloadName = customFilename.trim()
-      ? `${customFilename.trim().replace(/\.[a-z0-9]+$/i, '')}.${ext}`
+    const rawCustom = customFilename.trim();
+    const downloadName = rawCustom
+      ? `${sanitizeFilename(stripExtension(rawCustom))}.${ext}`
       : activeResult.filename;
     onSaveCurrent(selectedItem, downloadName);
   };

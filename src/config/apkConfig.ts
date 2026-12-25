@@ -1,7 +1,8 @@
 import type { ApkReleaseManifest } from '../types';
 
-/** Installed web/app version used by the Update Checker to compare against the remote manifest. */
-export const CURRENT_APP_VERSION = '1.0.0';
+/** Installed web/app version injected at build time from package.json / APP_VERSION. */
+export const CURRENT_APP_VERSION: string =
+  typeof __APP_VERSION__ !== 'undefined' && __APP_VERSION__ ? __APP_VERSION__ : '1.0.0';
 export const APP_PACKAGE_ID = 'com.novapixelstudio.app';
 export const DEFAULT_MIN_ANDROID = 'Android 8.0 (API 26)+';
 
@@ -42,7 +43,7 @@ export function isValidApkUrl(url: string | null | undefined): url is string {
   }
   try {
     const parsed = new URL(trimmed);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    return parsed.protocol === 'https:';
   } catch {
     return false;
   }

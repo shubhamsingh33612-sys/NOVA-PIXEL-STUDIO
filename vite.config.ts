@@ -5,7 +5,16 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
+  const pkgPath = path.resolve(__dirname, 'package.json');
+  const pkgVersion = JSON.parse(fs.readFileSync(pkgPath, 'utf-8')).version || '1.0.0';
+  const appVersion = (process.env.APP_VERSION || '').replace(/^v/i, '').trim() || pkgVersion;
+  const isPlayStoreBuild = process.env.VITE_PLAY_STORE_BUILD === 'true';
+
   return {
+    define: {
+      __APP_VERSION__: JSON.stringify(appVersion),
+      __PLAY_STORE_BUILD__: JSON.stringify(isPlayStoreBuild),
+    },
     plugins: [
       react(),
       tailwindcss(),
@@ -24,6 +33,21 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+        },
+      },
+      // Strips copied apk-manifest.json only from the Play Store bundle output (dist/).
+      // Leaves public/apk-manifest.json untouched for the regular web/APK builds.
+      {
+        name: 'exclude-apk-manifest-in-play-build',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error || !isPlayStoreBuild) {
+            return;
+          }
+          const distManifest = path.resolve(__dirname, 'dist/apk-manifest.json');
+          if (fs.existsSync(distManifest)) {
+            fs.rmSync(distManifest, {force: true});
           }
         },
       },

@@ -16,11 +16,21 @@ export function canvasToBlobAsync(
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => {
-        if (blob) {
-          resolve(blob);
-        } else {
+        if (!blob || blob.size <= 0) {
           reject(new Error(`Browser failed to encode image as ${mime}.`));
+          return;
         }
+        const actualType = blob.type.toLowerCase();
+        const normalizedActual = actualType === 'image/jpg' ? 'image/jpeg' : actualType;
+        if (normalizedActual && normalizedActual !== mime) {
+          reject(
+            new Error(
+              `This browser does not support encoding ${mime.replace('image/', '').toUpperCase()} (returned ${actualType}). Choose JPG or PNG instead.`
+            )
+          );
+          return;
+        }
+        resolve(blob);
       },
       mime,
       quality

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
@@ -47,6 +47,7 @@ import {
   getLabelForFormat,
 } from './services/imageConverter';
 import { createZipFromResults } from './services/zipService';
+import { validateResizeDimensions } from './services/imageProcessor';
 import {
   isAndroidGallerySaveAvailable,
   saveImageFile,
@@ -66,8 +67,14 @@ import { PreviewPanel } from './components/PreviewPanel';
 import { BatchProcessor } from './components/BatchProcessor';
 import { DownloadPanel } from './components/DownloadPanel';
 import { HistoryPanel } from './components/HistoryPanel';
-import { ApkDownloadCenter } from './components/ApkDownloadCenter';
 import { BottomNav } from './components/BottomNav';
+import { IS_PLAY_STORE_BUILD } from './config/buildConfig';
+
+const LazyApkDownloadCenter = !IS_PLAY_STORE_BUILD
+  ? lazy(() =>
+      import('./components/ApkDownloadCenter').then((mod) => ({ default: mod.ApkDownloadCenter }))
+    )
+  : null;
 
 const THEME_STORAGE_KEY = 'nova-pixel-studio:theme';
 const ACCEPT_ATTR = [...ACCEPTED_INPUT_MIME_TYPES, ...ACCEPTED_INPUT_EXTENSIONS].join(',');
@@ -228,6 +235,12 @@ export default function App() {
       showToast('Upload a photo first to resize.', 'error');
       return;
     }
+    const dimError = validateResizeDimensions(resize);
+    if (dimError) {
+      showToast(dimError, 'error');
+      setStudioTab('dimensions');
+      return;
+    }
     const result = await processor.processSingle(queue.selectedItem, {
       resize,
       edit,
@@ -252,6 +265,11 @@ export default function App() {
       showToast('Upload photos before starting a batch resize.', 'error');
       return;
     }
+    const dimError = validateResizeDimensions(resize);
+    if (dimError) {
+      showToast(dimError, 'error');
+      return;
+    }
     const { succeeded, failed } = await processor.processBatch(queue.items, {
       resize,
       edit,
@@ -270,6 +288,11 @@ export default function App() {
 
   const handleRetryItem = useCallback(
     async (item: ImageQueueItem) => {
+      const dimError = validateResizeDimensions(resize);
+      if (dimError) {
+        showToast(dimError, 'error');
+        return;
+      }
       const result = await processor.processSingle(item, {
         resize,
         edit,
@@ -277,6 +300,11 @@ export default function App() {
         compression,
       });
       if (result) {
+        setSaveStates((prev) => {
+          const next = { ...prev };
+          delete next[item.id];
+          return next;
+        });
         showToast(`Retried ${item.name} successfully.`);
       } else {
         showToast(`Retry failed for ${item.name}.`, 'error');
@@ -551,7 +579,7 @@ export default function App() {
                 ? WORKFLOW_STEPS[activeWorkflowStep]
                 : activeView === 'batch'
                   ? `Batch · ${queue.items.length} queued`
-                  : activeView === 'history'
+                  : activeView === 'history' || IS_PLAY_STORE_BUILD
                     ? `History · ${processor.history.length} exports`
                     : 'Android App Center'}
           </div>
@@ -844,7 +872,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleResizeCurrent}
-                  disabled={!queue.selectedItem || processor.isProcessing}
+                  disabled={!queue.selectedItem || processor.isProcessing || validateResizeDimensions(resize) !== null}
                   className="flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 text-sm font-bold tracking-wide text-white bg-[#2563EB] hover:bg-blue-700 disabled:opacity-45 disabled:cursor-not-allowed rounded-xl transition-all active:scale-[0.98] cursor-pointer"
                 >
                   {processor.isProcessing ? (
@@ -1012,8 +1040,16 @@ export default function App() {
           />
         )}
 
-        {activeView === 'apk' && (
-          <ApkDownloadCenter onNotify={(msg, kind) => showToast(msg, kind)} />
+        {!IS_PLAY_STORE_BUILD && activeView === 'apk' && LazyApkDownloadCenter && (
+          <Suspense
+            fallback={
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+                Loading APK Download Center…
+              </div>
+            }
+          >
+            <LazyApkDownloadCenter onNotify={(msg, kind) => showToast(msg, kind)} />
+          </Suspense>
         )}
       </main>
 
@@ -1022,13 +1058,15 @@ export default function App() {
         <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
           <span>NOVA PIXEL STUDIO · All images are processed locally in your browser.</span>
           <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={() => setActiveView('apk')}
-              className="hover:text-slate-900 dark:hover:text-white cursor-pointer"
-            >
-              APK Download
-            </button>
+            {!IS_PLAY_STORE_BUILD && (
+              <button
+                type="button"
+                onClick={() => setActiveView('apk')}
+                className="hover:text-slate-900 dark:hover:text-white cursor-pointer"
+              >
+                APK Download
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setActiveView('history')}

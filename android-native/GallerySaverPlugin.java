@@ -34,6 +34,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -133,7 +134,7 @@ public class GallerySaverPlugin extends Plugin {
         }
 
         final String cleanedBase64 = stripDataUrlPrefix(base64Data);
-        ioExecutor.execute(() -> {
+        executeIo(call, () -> {
             byte[] decoded;
             try {
                 decoded = Base64.decode(cleanedBase64, Base64.DEFAULT);
@@ -217,7 +218,7 @@ public class GallerySaverPlugin extends Plugin {
             return;
         }
 
-        ioExecutor.execute(() -> {
+        executeIo(call, () -> {
             byte[] decoded;
             try {
                 decoded = Base64.decode(base64Chunk, Base64.DEFAULT);
@@ -310,7 +311,7 @@ public class GallerySaverPlugin extends Plugin {
             return;
         }
 
-        ioExecutor.execute(() -> {
+        executeIo(call, () -> {
             try {
                 if (!session.tempFile.exists() || session.tempFile.length() == 0L) {
                     call.reject("No image bytes were received to save.");
@@ -663,6 +664,14 @@ public class GallerySaverPlugin extends Plugin {
     private static String safeErrorMessage(Exception e) {
         String msg = e.getMessage();
         return (msg != null && !msg.trim().isEmpty()) ? msg : e.getClass().getSimpleName();
+    }
+
+    private void executeIo(PluginCall call, Runnable task) {
+        try {
+            ioExecutor.execute(task);
+        } catch (RejectedExecutionException e) {
+            call.reject("Gallery save was interrupted because the screen closed. Please try again.", e);
+        }
     }
 
     @Override

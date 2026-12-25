@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Columns2, Eye, Loader2, SlidersHorizontal } from 'lucide-react';
 import type { EditSettings, ImageQueueItem, OutputFormat, ResizeSettings } from '../types';
-import { formatBytes, getLabelForFormat } from '../services/imageConverter';
-import { getTargetPixelSize, renderProcessedCanvas } from '../services/imageProcessor';
+import { formatBytes, getLabelForFormat, isOutputFormatSupported } from '../services/imageConverter';
+import { getTargetPixelSize, renderProcessedCanvas, validateResizeDimensions } from '../services/imageProcessor';
 
 interface PreviewPanelProps {
   item: ImageQueueItem | null;
@@ -20,11 +20,12 @@ export function PreviewPanel({ item, resize, edit, format, isProcessing }: Previ
   const [livePreviewUrl, setLivePreviewUrl] = useState<string | null>(null);
   const [isRenderingPreview, setIsRenderingPreview] = useState(false);
 
-  const target = getTargetPixelSize(resize);
+  const dimensionError = validateResizeDimensions(resize);
+  const target = dimensionError ? null : getTargetPixelSize(resize);
 
   // Render a lightweight live preview whenever settings change
   useEffect(() => {
-    if (!item) {
+    if (!item || dimensionError) {
       setLivePreviewUrl((prev) => {
         if (prev) URL.revokeObjectURL(prev);
         return null;
@@ -42,6 +43,16 @@ export function PreviewPanel({ item, resize, edit, format, isProcessing }: Previ
           canvas.height = 0;
           return;
         }
+        const previewMime: OutputFormat =
+          format === 'image/png'
+            ? 'image/png'
+            : format === 'image/webp'
+              ? isOutputFormatSupported('image/webp')
+                ? 'image/webp'
+                : edit.transparentBackground
+                  ? 'image/png'
+                  : 'image/jpeg'
+              : 'image/jpeg';
         canvas.toBlob(
           (blob) => {
             canvas.width = 0;
@@ -53,8 +64,8 @@ export function PreviewPanel({ item, resize, edit, format, isProcessing }: Previ
               return nextUrl;
             });
           },
-          format === 'image/png' ? 'image/png' : 'image/jpeg',
-          0.86
+          previewMime,
+          previewMime === 'image/png' ? undefined : 0.86
         );
       } catch {
         // Ignore transient preview errors while typing dimensions
@@ -67,7 +78,7 @@ export function PreviewPanel({ item, resize, edit, format, isProcessing }: Previ
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [item, resize, edit, format]);
+  }, [item, resize, edit, format, dimensionError]);
 
   useEffect(() => {
     return () => {
@@ -93,8 +104,8 @@ export function PreviewPanel({ item, resize, edit, format, isProcessing }: Previ
   }
 
   const displayAfterUrl = item.result?.url || livePreviewUrl || item.previewUrl;
-  const finalWidth = item.result?.width ?? target.width;
-  const finalHeight = item.result?.height ?? target.height;
+  const finalWidth = item.result?.width ?? target?.width ?? null;
+  const finalHeight = item.result?.height ?? target?.height ?? null;
 
   return (
     <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col">
@@ -170,7 +181,7 @@ export function PreviewPanel({ item, resize, edit, format, isProcessing }: Previ
             </div>
             <div className="space-y-1">
               <div className="text-[10px] sm:text-[11px] font-medium text-[#2563EB] dark:text-[#60A5FA] truncate">
-                Resized · {finalWidth}×{finalHeight}
+                Resized · {finalWidth !== null && finalHeight !== null ? `${finalWidth}×${finalHeight}` : 'Invalid'}
               </div>
               <div className="h-[190px] sm:h-[300px] lg:h-[340px] rounded-lg checkerboard border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden p-1.5 sm:p-2">
                 <img
@@ -251,7 +262,7 @@ export function PreviewPanel({ item, resize, edit, format, isProcessing }: Previ
         <div>
           <span className="text-slate-500 dark:text-slate-400 block">Target / Final</span>
           <span className="font-mono tabular-nums font-semibold text-[#2563EB] dark:text-[#60A5FA]">
-            {finalWidth} × {finalHeight} px
+            {finalWidth !== null && finalHeight !== null ? `${finalWidth} × ${finalHeight} px` : 'Invalid'}
           </span>
         </div>
         <div>
@@ -265,7 +276,7 @@ export function PreviewPanel({ item, resize, edit, format, isProcessing }: Previ
           <span className="text-slate-500 dark:text-slate-400 block">Output Format</span>
           <span className="font-mono font-semibold text-slate-900 dark:text-white">
             {getLabelForFormat(item.result?.format ?? format)}
-            {item.result && format !== 'image/png' ? ` · ${item.result.qualityUsed}%` : ''}
+            {item.result && item.result.format !== 'image/png' ? ` · ${item.result.qualityUsed}%` : ''}
           </span>
         </div>
       </div>

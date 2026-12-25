@@ -1,4 +1,5 @@
 import { History, Home, Layers, SlidersHorizontal, Smartphone } from 'lucide-react';
+import { IS_PLAY_STORE_BUILD } from '../config/buildConfig';
 import type { AppView } from '../types';
 
 interface BottomNavProps {
@@ -7,7 +8,7 @@ interface BottomNavProps {
   batchCount?: number;
 }
 
-const ITEMS: Array<{ id: AppView; label: string; icon: typeof Home }> = [
+const ALL_ITEMS: Array<{ id: AppView; label: string; icon: typeof Home }> = [
   { id: 'dashboard', label: 'Home', icon: Home },
   { id: 'studio', label: 'Studio', icon: SlidersHorizontal },
   { id: 'batch', label: 'Batch', icon: Layers },
@@ -15,13 +16,17 @@ const ITEMS: Array<{ id: AppView; label: string; icon: typeof Home }> = [
   { id: 'apk', label: 'APK', icon: Smartphone },
 ];
 
+const ITEMS = IS_PLAY_STORE_BUILD
+  ? ALL_ITEMS.filter((item) => item.id !== 'apk')
+  : ALL_ITEMS;
+
 export function BottomNav({ activeView, onNavigate, batchCount = 0 }: BottomNavProps) {
   return (
     <nav
       aria-label="Mobile navigation"
       className="md:hidden fixed bottom-0 left-0 right-0 z-40 glass-surface border-t border-slate-200/85 dark:border-slate-800/90 pb-safe"
     >
-      <div className="grid grid-cols-5 h-16">
+      <div className={`grid ${ITEMS.length === 4 ? 'grid-cols-4' : 'grid-cols-5'} h-16`}>
         {ITEMS.map((item) => {
           const Icon = item.icon;
           const active = activeView === item.id;

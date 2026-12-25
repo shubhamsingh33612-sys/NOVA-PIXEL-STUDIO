@@ -1,4 +1,5 @@
 import { Upload } from 'lucide-react';
+import { IS_PLAY_STORE_BUILD } from '../config/buildConfig';
 import type { AppView } from '../types';
 
 interface HeaderProps {
@@ -7,13 +8,17 @@ interface HeaderProps {
   onTriggerUpload: () => void;
 }
 
-const NAV_LINKS: Array<{ id: AppView; label: string }> = [
+const ALL_NAV_LINKS: Array<{ id: AppView; label: string }> = [
   { id: 'dashboard', label: 'Dashboard' },
   { id: 'studio', label: 'Studio' },
   { id: 'batch', label: 'Batch' },
   { id: 'history', label: 'History' },
   { id: 'apk', label: 'APK Download' },
 ];
+
+const NAV_LINKS = IS_PLAY_STORE_BUILD
+  ? ALL_NAV_LINKS.filter((link) => link.id !== 'apk')
+  : ALL_NAV_LINKS;
 
 export function Header({ activeView, onNavigate, onTriggerUpload }: HeaderProps) {
   return (

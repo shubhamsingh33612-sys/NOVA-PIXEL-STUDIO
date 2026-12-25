@@ -76,6 +76,19 @@ export async function readImageDimensions(file: File): Promise<{ width: number; 
   }
 }
 
+export function validateResizeDimensions(resize: ResizeSettings): string | null {
+  if (!Number.isFinite(resize.width) || resize.width <= 0) {
+    return 'Width must be a positive number greater than 0.';
+  }
+  if (!Number.isFinite(resize.height) || resize.height <= 0) {
+    return 'Height must be a positive number greater than 0.';
+  }
+  if (resize.unit !== 'px' && (!Number.isFinite(resize.dpi) || resize.dpi <= 0)) {
+    return 'DPI must be a positive number greater than 0.';
+  }
+  return null;
+}
+
 export function getTargetPixelSize(resize: ResizeSettings): { width: number; height: number; clamped: boolean } {
   let width = toPixels(resize.width, resize.unit, resize.dpi);
   let height = toPixels(resize.height, resize.unit, resize.dpi);
@@ -166,6 +179,12 @@ function renderTransformedSource(
     scale = maxIntermediateSide / Math.max(fullW, fullH);
     fullW = Math.max(1, Math.round(fullW * scale));
     fullH = Math.max(1, Math.round(fullH * scale));
+  }
+  if (fullW * fullH > MAX_CANVAS_PIXELS) {
+    const pixelScale = Math.sqrt(MAX_CANVAS_PIXELS / (fullW * fullH));
+    scale *= pixelScale;
+    fullW = Math.max(1, Math.round(fullW * pixelScale));
+    fullH = Math.max(1, Math.round(fullH * pixelScale));
   }
 
   const rotatedCanvas = document.createElement('canvas');
@@ -285,12 +304,16 @@ export async function renderProcessedCanvas(
       renderH = Math.max(1, Math.round(renderH * pScale));
     }
 
+    const intermediateMaxSide = previewMaxSide
+      ? Math.max(1400, previewMaxSide * 2)
+      : Math.min(MAX_CANVAS_SIDE, Math.max(4096, Math.max(fullTargetW, fullTargetH)));
+
     const transformed = renderTransformedSource(
       decoded.source,
       decoded.width,
       decoded.height,
       edit,
-      previewMaxSide ? Math.max(1400, previewMaxSide * 2) : 4096
+      intermediateMaxSide
     );
 
     const outCanvas = document.createElement('canvas');
@@ -394,6 +417,11 @@ export async function processImage(options: ProcessImageOptions): Promise<Proces
     existingNames,
     onProgress,
   } = options;
+
+  const dimensionError = validateResizeDimensions(resize);
+  if (dimensionError) {
+    throw new Error(dimensionError);
+  }
 
   onProgress?.(15);
   const { canvas, targetWidth, targetHeight, clamped } = await renderProcessedCanvas(

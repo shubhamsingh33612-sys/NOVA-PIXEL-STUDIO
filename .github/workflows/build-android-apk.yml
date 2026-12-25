@@ -108,9 +108,6 @@ jobs:
             npm install --no-audit --no-fund
           fi
 
-      - name: Build web bundle
-        run: npm run build
-
       - name: Resolve release version and build mode
         id: config
         env:
@@ -144,11 +141,15 @@ jobs:
           echo "build_type=$MODE" >> "$GITHUB_OUTPUT"
           echo "Resolved version=$VERSION, build_type=$MODE"
 
-      - name: Install and sync Capacitor Android
+      - name: Build web bundle
+        env:
+          APP_VERSION: ${{ steps.config.outputs.version }}
+        run: npm run build
+
+      - name: Sync Capacitor Android and configure native GallerySaver
         env:
           APP_VERSION: ${{ steps.config.outputs.version }}
         run: |
-          npm install --no-save @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7
           npx cap --version
           npx cap config
           if [ ! -d "android" ]; then
@@ -156,6 +157,10 @@ jobs:
           fi
           npx cap sync android
           node scripts/configure-android-native.mjs
+          test -f "android/app/src/main/java/com/novapixelstudio/app/GallerySaverPlugin.java"
+          grep -q "registerPlugin(GallerySaverPlugin.class)" "android/app/src/main/java/com/novapixelstudio/app/MainActivity.java"
+          grep -q 'WRITE_EXTERNAL_STORAGE' "android/app/src/main/AndroidManifest.xml"
+          grep -q 'maxSdkVersion="28"' "android/app/src/main/AndroidManifest.xml"
 
           # Verify the SDK platform/build-tools requested by Capacitor exist
           if [ -f "android/variables.gradle" ]; then
@@ -209,6 +214,13 @@ jobs:
           else
             ./gradlew assembleDebug
           fi
+          # Verify native GallerySaverPlugin.java actually compiled into the build output
+          COMPILED_PLUGIN=$(find app/build/intermediates/javac -name "GallerySaverPlugin.class" 2>/dev/null | head -n 1 || true)
+          if [ -z "$COMPILED_PLUGIN" ]; then
+            echo "Error: GallerySaverPlugin.class was not found in javac build outputs!" >&2
+            exit 1
+          fi
+          echo "Verified compiled native plugin: $COMPILED_PLUGIN"
 
       - name: Locate APK and compute metadata
         id: meta
