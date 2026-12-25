@@ -54,7 +54,51 @@ jobs:
           java-version: "21"
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: "false"
+          packages: ""
+
+      - name: Accept required Android SDK licenses
+        shell: bash
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ -z "$SDK_ROOT" ]; then
+            echo "ANDROID_HOME / ANDROID_SDK_ROOT is not set." >&2
+            exit 1
+          fi
+          SDK_MANAGER="$(command -v sdkmanager || echo "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager")"
+          if [ ! -x "$SDK_MANAGER" ]; then
+            echo "sdkmanager not found at $SDK_MANAGER" >&2
+            exit 1
+          fi
+
+          # Accept required SDK licenses non-interactively using official sdkmanager.
+          # Disable -e and pipefail only around yes | sdkmanager so SIGPIPE from yes
+          # cannot mask the real exit status of sdkmanager.
+          set +eo pipefail
+          yes | "$SDK_MANAGER" --sdk_root="$SDK_ROOT" --licenses
+          SDK_EXIT="${PIPESTATUS[1]}"
+          set -eo pipefail
+          if [ "$SDK_EXIT" -ne 0 ]; then
+            echo "sdkmanager --licenses failed with exit code $SDK_EXIT" >&2
+            exit "$SDK_EXIT"
+          fi
+
+      - name: Install required Android SDK packages for Capacitor
+        shell: bash
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDK_MANAGER="$(command -v sdkmanager || echo "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager")"
+          # Install only packages required to build a Capacitor 7 Android APK.
+          # Avoids Google TV, Wear OS, system images, and other unrelated add-ons.
+          "$SDK_MANAGER" --sdk_root="$SDK_ROOT" --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+          echo "Installed Android SDK packages:"
+          "$SDK_MANAGER" --sdk_root="$SDK_ROOT" --list_installed
 
       - name: Install dependencies
         run: |
@@ -109,6 +153,19 @@ jobs:
             npx cap add android
           fi
           npx cap sync android
+
+          # Verify the SDK platform/build-tools requested by Capacitor exist
+          if [ -f "android/variables.gradle" ]; then
+            COMPILE_SDK=$(grep -E "compileSdkVersion\s*=" android/variables.gradle | grep -oE "[0-9]+" | head -n 1 || true)
+            if [ -n "$COMPILE_SDK" ] && [ "$COMPILE_SDK" != "35" ]; then
+              SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+              SDK_MANAGER="$(command -v sdkmanager || echo "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager")"
+              echo "Capacitor template targets API $COMPILE_SDK; installing matching platform and build-tools..."
+              "$SDK_MANAGER" --sdk_root="$SDK_ROOT" --install \
+                "platforms;android-${COMPILE_SDK}" \
+                "build-tools;${COMPILE_SDK}.0.0"
+            fi
+          fi
 
           # Update Android versionName and versionCode so Android sees real version increments
           node -e '
