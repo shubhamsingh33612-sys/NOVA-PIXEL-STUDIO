@@ -511,7 +511,7 @@ export function ApkDownloadCenter({ onNotify }: ApkDownloadCenterProps) {
                 mono
               />
               <InfoRow label="CI/CD Workflow" value=".github/workflows/build-android-apk.yml" mono />
-              <InfoRow label="Capacitor Config" value="capacitor.config.ts" mono />
+              <InfoRow label="Capacitor Config" value="capacitor.config.json" mono />
               <InfoRow label="Build Guide" value="ANDROID_BUILD.md" mono />
               {manifest.buildRunUrl && (
                 <div className="py-2.5 flex flex-wrap items-center justify-between gap-2">

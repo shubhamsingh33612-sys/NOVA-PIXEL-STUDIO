@@ -149,6 +149,8 @@ jobs:
           APP_VERSION: ${{ steps.config.outputs.version }}
         run: |
           npm install --no-save @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7
+          npx cap --version
+          npx cap config
           if [ ! -d "android" ]; then
             npx cap add android
           fi
