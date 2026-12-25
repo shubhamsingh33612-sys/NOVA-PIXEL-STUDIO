@@ -5,11 +5,11 @@
   "minAndroidVersion": "Android 8.0 (API 26)+",
   "status": "available",
   "buildType": "debug",
-  "buildDate": "2026-12-25T06:40:10Z",
-  "fileSizeBytes": 4240611,
-  "sha256": "b00bd14bab2d5313bd2bbbe879ca0d902db77d29e2f56b2e7eb99b55f5284164",
+  "buildDate": "2026-12-25T10:20:38Z",
+  "fileSizeBytes": 4432549,
+  "sha256": "3274a9d6985478638d0f759bd630902763045490d699d49cd666f3e409922802",
   "downloadUrl": "https://github.com/shubhamsingh33612-sys/NOVA-PIXEL-STUDIO/releases/download/v1.0.0/nova-pixel-studio-1.0.0-debug.apk",
-  "buildRunUrl": "https://github.com/shubhamsingh33612-sys/NOVA-PIXEL-STUDIO/actions/runs/51741009181",
+  "buildRunUrl": "https://github.com/shubhamsingh33612-sys/NOVA-PIXEL-STUDIO/actions/runs/51769357806",
   "releaseNotes": [
     "NOVA PIXEL STUDIO Android build."
   ],
