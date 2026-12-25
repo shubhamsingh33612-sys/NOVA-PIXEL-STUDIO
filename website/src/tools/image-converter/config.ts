@@ -1,0 +1,47 @@
+import type { ToolMetadata } from '../../types/tool';
+
+export const IMAGE_CONVERTER_METADATA: ToolMetadata = {
+  id: 'image-converter',
+  slug: 'image-converter',
+  name: 'Image Converter',
+  shortName: 'Converter',
+  tagline: 'Convert images locally between JPG, PNG, and WEBP with format controls.',
+  description:
+    'A dedicated browser-first module for format conversion with explicit MIME validation, transparency background handling, and predictable quality defaults.',
+  category: 'format',
+  categoryLabel: 'Format',
+  route: '/tools/image-converter',
+  version: '1.0.0',
+  availability: 'available',
+  tier: 'free',
+  keywords: ['convert', 'format', 'jpg', 'jpeg', 'png', 'webp', 'transparency', 'avif'],
+  plannedCapabilities: [
+    'Local JPG, PNG, and WEBP output encoding',
+    'Accepts JPG, PNG, WEBP, BMP, GIF, and AVIF inputs',
+    'Solid fill background when converting alpha to JPG',
+    'Transparency preservation for PNG and WEBP',
+    'Configurable output filename templates',
+    'Extension point for future codec adapters',
+  ],
+  relatedToolIds: ['image-compressor', 'image-resizer'],
+  accentToken: 'blue',
+  supportsBatch: true,
+  localOnly: true,
+  config: {
+    schemaVersion: '1.0.0',
+    maxInputBytes: 50 * 1024 * 1024,
+    maxBatchCount: 50,
+    maxDimensionPx: 8192,
+    acceptedInputMimes: [
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'image/bmp',
+      'image/gif',
+      'image/avif',
+    ],
+    supportedOutputMimes: ['image/jpeg', 'image/png', 'image/webp'],
+    localOnly: true,
+    requiresNetwork: false,
+  },
+};

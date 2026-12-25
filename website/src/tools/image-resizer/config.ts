@@ -1,0 +1,47 @@
+import type { ToolMetadata } from '../../types/tool';
+
+export const IMAGE_RESIZER_METADATA: ToolMetadata = {
+  id: 'image-resizer',
+  slug: 'image-resizer',
+  name: 'Image Resizer',
+  shortName: 'Resizer',
+  tagline: 'Resize images to exact pixels, millimeters, centimeters, inches, and DPI.',
+  description:
+    'A dedicated browser-first module for exact image resizing with aspect-ratio lock, unit conversion, fit modes, and high-resolution output limits.',
+  category: 'dimensions',
+  categoryLabel: 'Dimensions',
+  route: '/tools/image-resizer',
+  version: '1.0.0',
+  availability: 'available',
+  tier: 'free',
+  keywords: ['resize', 'dimensions', 'pixels', 'dpi', 'aspect ratio', 'mm', 'cm', 'inches'],
+  plannedCapabilities: [
+    'Exact px, mm, cm, and in dimension controls',
+    'DPI presets from 72 to 600 DPI',
+    'Fill, Fit, and Stretch resize modes',
+    'Aspect-ratio locking and inline validation',
+    'Output cap up to 8,192 px per side',
+    'Local HTML5 Canvas processing pipeline',
+  ],
+  relatedToolIds: ['passport-photo-maker', 'image-compressor'],
+  accentToken: 'blue',
+  supportsBatch: true,
+  localOnly: true,
+  config: {
+    schemaVersion: '1.0.0',
+    maxInputBytes: 50 * 1024 * 1024,
+    maxBatchCount: 50,
+    maxDimensionPx: 8192,
+    acceptedInputMimes: [
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'image/bmp',
+      'image/gif',
+      'image/avif',
+    ],
+    supportedOutputMimes: ['image/jpeg', 'image/png', 'image/webp'],
+    localOnly: true,
+    requiresNetwork: false,
+  },
+};

@@ -1,0 +1,47 @@
+import type { ToolMetadata } from '../../types/tool';
+
+export const IMAGE_COMPRESSOR_METADATA: ToolMetadata = {
+  id: 'image-compressor',
+  slug: 'image-compressor',
+  name: 'Image Compressor',
+  shortName: 'Compressor',
+  tagline: 'Reduce file size using quality controls or exact target KB and MB limits.',
+  description:
+    'A dedicated browser-first module for balancing visual clarity and byte size using iterative local encoding against a target file size budget.',
+  category: 'optimization',
+  categoryLabel: 'Optimization',
+  route: '/tools/image-compressor',
+  version: '1.0.0',
+  availability: 'available',
+  tier: 'free',
+  keywords: ['compress', 'optimize', 'file size', 'kb', 'mb', 'quality', 'reduce size'],
+  plannedCapabilities: [
+    'Quality slider from 1% to 100%',
+    'Target file size search in KB or MB',
+    'Before-and-after byte savings readout',
+    'Optional max-dimension cap during optimization',
+    'JPEG and WEBP lossy encoding support',
+    'Local browser-only compression loop',
+  ],
+  relatedToolIds: ['image-converter', 'batch-image-processing'],
+  accentToken: 'sky',
+  supportsBatch: true,
+  localOnly: true,
+  config: {
+    schemaVersion: '1.0.0',
+    maxInputBytes: 50 * 1024 * 1024,
+    maxBatchCount: 50,
+    maxDimensionPx: 8192,
+    acceptedInputMimes: [
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'image/bmp',
+      'image/gif',
+      'image/avif',
+    ],
+    supportedOutputMimes: ['image/jpeg', 'image/png', 'image/webp'],
+    localOnly: true,
+    requiresNetwork: false,
+  },
+};

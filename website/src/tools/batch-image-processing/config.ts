@@ -1,0 +1,47 @@
+import type { ToolMetadata } from '../../types/tool';
+
+export const BATCH_PROCESSING_METADATA: ToolMetadata = {
+  id: 'batch-image-processing',
+  slug: 'batch-image-processing',
+  name: 'Batch Image Processing',
+  shortName: 'Batch Studio',
+  tagline: 'Process queues of up to 50 images locally and package results together.',
+  description:
+    'A dedicated browser-first module for applying consistent resize, compression, or format rules across multi-file queues with local progress tracking and ZIP packaging planning.',
+  category: 'batch',
+  categoryLabel: 'Batch',
+  route: '/tools/batch-image-processing',
+  version: '1.0.0',
+  availability: 'available',
+  tier: 'free',
+  keywords: ['batch', 'bulk', 'multiple', 'queue', 'zip', 'archive', 'rename'],
+  plannedCapabilities: [
+    'Queue validation for up to 50 local image files per run',
+    'Shared dimension, quality, or format rule profiles',
+    'Deterministic filename prefix and suffix patterns',
+    'Per-file status reporting and cancellation hooks',
+    'Local ZIP archive packaging plan (zero server upload)',
+    'Worker-isolated execution queue',
+  ],
+  relatedToolIds: ['image-resizer', 'image-compressor'],
+  accentToken: 'blue',
+  supportsBatch: true,
+  localOnly: true,
+  config: {
+    schemaVersion: '1.0.0',
+    maxInputBytes: 50 * 1024 * 1024,
+    maxBatchCount: 50,
+    maxDimensionPx: 8192,
+    acceptedInputMimes: [
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'image/bmp',
+      'image/gif',
+      'image/avif',
+    ],
+    supportedOutputMimes: ['image/jpeg', 'image/png', 'image/webp'],
+    localOnly: true,
+    requiresNetwork: false,
+  },
+};
